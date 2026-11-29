@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="待办工作台：一个零依赖、数据保存在本地的看板式待办应用。" />
+    <title>待办工作台</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b5bd6'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      try {
+        const storedTheme = localStorage.getItem("todo-workbench.theme");
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (storedTheme === "dark" || (!storedTheme && prefersDark)) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch {
+        /* 本地存储不可用时保持默认浅色主题 */
+      }
+    </script>
+  </head>
+  <body>
+    <svg class="icon-sprite" aria-hidden="true" focusable="false">
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </symbol>
+      <symbol id="icon-edit" viewBox="0 0 24 24">
+        <path d="M4 20h4l10.5-10.5a2.12 2.12 0 0 0-3-3L5 17v3z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+        <path d="M13.5 6.5l3 3" fill="none" stroke="currentColor" stroke-width="1.9" />
+      </symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24">
+        <path d="M4.5 7h15M9.5 7V4.8h5V7M7 7l.8 12.2h8.4L17 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M10.3 10.7v5.2M13.7 10.7v5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24">
+        <path d="M20 14.2A8.4 8.4 0 0 1 9.8 4 8.5 8.5 0 1 0 20 14.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9" />
+        <path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5L17 7M7 17l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+      </symbol>
+      <symbol id="icon-play" viewBox="0 0 24 24">
+        <path d="M8 5.5l10 6.5-10 6.5z" fill="currentColor" />
+      </symbol>
+      <symbol id="icon-undo" viewBox="0 0 24 24">
+        <path d="M9 7L4.5 11.5 9 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M5 11.5h8.2a5.3 5.3 0 0 1 0 10.6H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </symbol>
+      <symbol id="icon-inbox" viewBox="0 0 24 24">
+        <path d="M4 13.5l2.3-7A2 2 0 0 1 8.2 5h7.6a2 2 0 0 1 1.9 1.5l2.3 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M4 13.5h4.6l1 2.2h4.8l1-2.2H20v4.3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="icon-flag" viewBox="0 0 24 24">
+        <path d="M6 21V4m0 0h11l-2.2 4.3L19 12.6H6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="icon-spark" viewBox="0 0 24 24">
+        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" fill="currentColor" />
+        <path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor" />
+      </symbol>
+    </svg>
+
+    <div class="page">
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="icon"><use href="#icon-check" /></svg>
+          </span>
+          <div class="brand-copy">
+            <h1>待办工作台</h1>
+            <p id="today-label" class="brand-sub">今天是 —</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="theme-toggle" class="btn btn-ghost theme-toggle" type="button" aria-pressed="false" aria-label="切换到深色模式">
+            <svg class="icon" aria-hidden="true"><use id="theme-icon" href="#icon-moon" /></svg>
+            <span id="theme-label">深色模式</span>
+          </button>
+          <button class="btn btn-primary" type="button" data-add-status="todo">
+            <svg class="icon" aria-hidden="true"><use href="#icon-plus" /></svg>
+            新建任务
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="overview" aria-label="工作台概览">
+          <article class="stat-card">
+            <div class="stat-copy"><span class="stat-label">全部任务</span><strong id="stat-total" class="stat-value">0</strong></div>
+            <span class="stat-icon stat-icon--brand" aria-hidden="true"><svg class="icon"><use href="#icon-inbox" /></svg></span>
+          </article>
+          <article class="stat-card">
+            <div class="stat-copy"><span class="stat-label">进行中</span><strong id="stat-doing" class="stat-value">0</strong></div>
+            <span class="stat-icon stat-icon--warn" aria-hidden="true"><svg class="icon"><use href="#icon-play" /></svg></span>
+          </article>
+          <article class="stat-card">
+            <div class="stat-copy"><span class="stat-label">今天到期</span><strong id="stat-today" class="stat-value">0</strong></div>
+            <span class="stat-icon stat-icon--info" aria-hidden="true"><svg class="icon"><use href="#icon-spark" /></svg></span>
+          </article>
+          <article class="stat-card">
+            <div class="stat-copy"><span class="stat-label">已逾期</span><strong id="stat-overdue" class="stat-value">0</strong></div>
+            <span class="stat-icon stat-icon--danger" aria-hidden="true"><svg class="icon"><use href="#icon-flag" /></svg></span>
+          </article>
+        </section>
+
+        <section id="onboarding" class="onboarding" hidden>
+          <span class="onboarding-mark" aria-hidden="true"><svg class="icon"><use href="#icon-spark" /></svg></span>
+          <div class="onboarding-copy">
+            <strong>从一件小事开始</strong>
+            <p>写下一个任务，拖动卡片即可在「待办 → 进行中 → 已完成」之间推进。</p>
+          </div>
+          <button class="btn btn-primary" type="button" data-add-status="todo">
+            <svg class="icon" aria-hidden="true"><use href="#icon-plus" /></svg>
+            创建第一个任务
+          </button>
+        </section>
+
+        <section class="toolbar" aria-label="筛选任务">
+          <label class="search-box">
+            <svg class="icon" aria-hidden="true"><use href="#icon-search" /></svg>
+            <span class="sr-only">搜索任务</span>
+            <input id="search-input" type="search" placeholder="搜索任务标题或描述…" autocomplete="off" />
+          </label>
+          <div class="filter-group" id="priority-filter" role="group" aria-label="按优先级筛选">
+            <button class="filter-btn is-active" type="button" data-priority="all" aria-pressed="true">全部</button>
+            <button class="filter-btn" type="button" data-priority="high" aria-pressed="false"><i class="dot dot--high" aria-hidden="true"></i>高</button>
+            <button class="filter-btn" type="button" data-priority="medium" aria-pressed="false"><i class="dot dot--medium" aria-hidden="true"></i>中</button>
+            <button class="filter-btn" type="button" data-priority="low" aria-pressed="false"><i class="dot dot--low" aria-hidden="true"></i>低</button>
+          </div>
+          <button id="clear-done" class="btn btn-ghost toolbar-clear" type="button" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#icon-trash" /></svg>
+            <span id="clear-done-label">清除已完成</span>
+          </button>
+        </section>
+
+        <section class="board" id="board" aria-label="任务看板">
+          <section class="column" data-status="todo" aria-labelledby="column-title-todo">
+            <header class="column-head">
+              <h2 id="column-title-todo"><i class="column-dot column-dot--todo" aria-hidden="true"></i>待办<span id="count-todo" class="column-count">0</span></h2>
+              <button class="icon-btn" type="button" data-add-status="todo" aria-label="在待办中新建任务">
+                <svg class="icon" aria-hidden="true"><use href="#icon-plus" /></svg>
+              </button>
+            </header>
+            <div class="column-body" id="list-todo" data-status="todo"></div>
+          </section>
+
+          <section class="column" data-status="doing" aria-labelledby="column-title-doing">
+            <header class="column-head">
+              <h2 id="column-title-doing"><i class="column-dot column-dot--doing" aria-hidden="true"></i>进行中<span id="count-doing" class="column-count">0</span></h2>
+              <button class="icon-btn" type="button" data-add-status="doing" aria-label="在进行中新建任务">
+                <svg class="icon" aria-hidden="true"><use href="#icon-plus" /></svg>
+              </button>
+            </header>
+            <div class="column-body" id="list-doing" data-status="doing"></div>
+          </section>
+
+          <section class="column" data-status="done" aria-labelledby="column-title-done">
+            <header class="column-head">
+              <h2 id="column-title-done"><i class="column-dot column-dot--done" aria-hidden="true"></i>已完成<span id="count-done" class="column-count">0</span></h2>
+              <button class="icon-btn" type="button" data-add-status="done" aria-label="在已完成中新建任务">
+                <svg class="icon" aria-hidden="true"><use href="#icon-plus" /></svg>
+              </button>
+            </header>
+            <div class="column-body" id="list-done" data-status="done"></div>
+          </section>
+        </section>
+
+        <p class="footnote">数据仅保存在当前浏览器的本地存储中，不会上传到任何服务器。</p>
+      </main>
+    </div>
+
+    <dialog id="task-dialog" class="task-dialog" aria-labelledby="dialog-title">
+      <form id="task-form" novalidate>
+        <header class="dialog-head">
+          <div>
+            <h2 id="dialog-title">新建任务</h2>
+            <p id="dialog-hint" class="dialog-hint">把事情写下来，然后一步一步完成它。</p>
+          </div>
+          <button class="icon-btn" type="button" data-close-dialog aria-label="关闭对话框">
+            <svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg>
+          </button>
+        </header>
+
+        <div class="field">
+          <label for="task-title">任务标题 <span class="required" aria-hidden="true">*</span></label>
+          <input id="task-title" name="title" type="text" maxlength="120" placeholder="例如：整理本周项目周报" autocomplete="off" required />
+        </div>
+
+        <div class="field">
+          <label for="task-notes">描述 <span class="field-optional">可选</span></label>
+          <textarea id="task-notes" name="notes" rows="3" maxlength="500" placeholder="补充细节、链接或下一步动作…"></textarea>
+        </div>
+
+        <div class="field-row">
+          <fieldset class="field">
+            <legend>优先级</legend>
+            <div class="priority-picker" id="priority-picker">
+              <label class="priority-option priority-option--high"><input type="radio" name="priority" value="high" /><span>高</span></label>
+              <label class="priority-option priority-option--medium"><input type="radio" name="priority" value="medium" checked /><span>中</span></label>
+              <label class="priority-option priority-option--low"><input type="radio" name="priority" value="low" /><span>低</span></label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="task-due">截止日期 <span class="field-optional">可选</span></label>
+            <input id="task-due" name="dueDate" type="date" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="task-status">状态</label>
+          <select id="task-status" name="status">
+            <option value="todo">待办</option>
+            <option value="doing">进行中</option>
+            <option value="done">已完成</option>
+          </select>
+        </div>
+
+        <p id="form-error" class="form-error" role="alert" hidden>任务标题不能为空</p>
+
+        <footer class="dialog-actions">
+          <button class="btn btn-ghost" type="button" data-close-dialog>取消</button>
+          <button class="btn btn-primary" type="submit" id="dialog-submit">保存任务</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

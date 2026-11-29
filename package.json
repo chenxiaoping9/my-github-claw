@@ -1,0 +1,14 @@
+{
+  "name": "todo-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "一个零依赖、数据保存在本地的看板式待办工作台",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

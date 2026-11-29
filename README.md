@@ -1,5 +1,53 @@
-# my-github-claw
+# 待办工作台
 
-Scratch repository used by a dsh-superagent prototype agent.
+一个零依赖、数据只保存在浏览器本地的看板式待办应用。打开页面即可使用，不需要后端、账号或构建步骤。
 
-Ask the agent by opening an issue or commenting with @chenxiaoping9 <request>.
+![待办工作台](docs/screenshots/after.png)
+
+## 功能
+
+- **三列看板**：待办 → 进行中 → 已完成，拖动卡片即可推进状态。
+- **任务管理**：新建、编辑、删除任务，支持标题、描述、优先级和截止日期。
+- **优先级与到期提醒**：高/中/低优先级排序，逾期、今天到期和即将到期会高亮提示。
+- **搜索与筛选**：按标题或描述搜索，按优先级筛选，一键清除全部已完成任务。
+- **本地持久化**：所有数据写入 `localStorage`，刷新页面不会丢失。
+- **浅色 / 深色主题**：默认跟随系统，可手动切换并记住选择。
+- **响应式布局**：桌面端三列看板，窄屏自动堆叠。
+- **键盘与无障碍**：对话框支持 Esc 关闭、回车提交，卡片可聚焦并回车编辑。
+
+## 本地运行
+
+项目使用原生 ES Module，需要通过 HTTP 访问（不能直接双击 `index.html`）：
+
+```bash
+python3 -m http.server 8000
+# 或者
+npm start
+```
+
+然后打开 <http://localhost:8000>。
+
+## 测试
+
+领域逻辑是纯函数，使用 Node 内置测试运行器，无需安装任何依赖：
+
+```bash
+npm test
+# 或
+node --test
+```
+
+## 项目结构
+
+```
+index.html              页面结构与图标
+styles.css              设计系统、浅色/深色主题和响应式样式
+app.js                  界面渲染、事件绑定、拖拽和本地存储
+todo-core.js            纯函数领域逻辑（增删改查、排序、统计、数据清洗）
+tests/todo-core.test.js Node 内置测试
+docs/screenshots/       README 与 PR 使用的界面截图
+```
+
+## 数据与隐私
+
+任务数据保存在浏览器的 `localStorage`（键名 `todo-workbench.v1`），不会上传到任何服务器。清除浏览器站点数据会同时清除任务。
